@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Bookshelf · Colour Editions</title>
-<meta name="description" content="Two colour reading editions: The Game of Life and Quiet Faith. Tap a book and carry on where you stopped.">
+<meta name="description" content="Read The Game of Life, Quiet Faith, and Angels, Demons, and the Battle for the Soul.">
 <meta property="og:title" content="The Bookshelf · Colour Editions">
-<meta property="og:description" content="The Game of Life and Quiet Faith, in colour. Tap a book and carry on where you stopped.">
+<meta property="og:description" content="Three books with saved reading progress and offline access.">
 <meta property="og:image" content="/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0c1018">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Jost:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..650;1,8..60,400..650&display=swap">
 <style>
-/* Layout: a quiet shelf of two covers; each cover shows its own progress and a resume button. */
+/* Each book shows its own progress and resume button. */
 :root {
   color-scheme: dark;
   --bg: #0c1018; --bg2: #141a26; --line: #283044; --ink: #f1ede3; --ink2: #b8b6c4; --ink3: #8a889c;
@@ -67,9 +67,12 @@ h1 { margin: 8px 0 6px; font-family: var(--f-display); font-weight: 400; font-si
 @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
 </style>
 <script>try{var t=localStorage.getItem('gol.theme');if(t)document.documentElement.setAttribute('data-theme',JSON.parse(t))}catch(e){}</script>
+<link rel="stylesheet" href="/angels-demons/reader.css">
+<script src="/angels-demons/pages.js" defer></script>
+<script src="/angels-demons/reader.js" defer></script>
 </head>
 <body>
-<main class="wrap">
+<main class="wrap" id="bookshelf">
   <span class="eyebrow">Colour editions</span>
   <h1>The Bookshelf</h1>
   <p class="lede">Tap a book to open it. Each one keeps its own bookmark, so you carry on right where you stopped.</p>
@@ -103,15 +106,54 @@ h1 { margin: 8px 0 6px; font-family: var(--f-display); font-weight: 400; font-si
         <a class="go" href="/quiet-faith/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg><span>Start reading</span></a>
       </div>
     </article>
+    <article class="book captured-book">
+      <a class="cover captured-cover" href="#angels-demons" aria-label="Open Angels, Demons, and the Battle for the Soul">
+        <img src="/angels-demons/cover.jpg" alt="" width="512" height="768">
+      </a>
+      <div class="meta">
+        <h2 class="captured-title">Angels, Demons, and the Battle for the Soul</h2>
+        <p class="captured-author">Frederick K. Price, Jr.</p>
+        <div class="prog"><span>Screens opened</span><span><b class="n">0</b> of <span data-total>—</span></span></div>
+        <div class="bar" aria-hidden="true"><i></i></div>
+        <div class="where">Not started yet.</div>
+        <a class="go" href="#angels-demons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg><span>Start reading</span></a>
+      </div>
+    </article>
   </div>
 
   <p class="foot">Bookmarks, journals and highlights stay on this phone only. Each person who opens the shelf has their own.</p>
+</main>
+
+<main class="reader" id="captured-reader" hidden>
+  <header class="reader-header">
+    <a href="#bookshelf">← Back to the Bookshelf</a>
+    <h1 tabindex="-1">Angels, Demons, and the Battle for the Soul</h1>
+    <p>Frederick K. Price, Jr.</p>
+  </header>
+  <nav class="reader-controls" aria-label="Reading controls">
+    <button type="button" data-previous>← Previous</button>
+    <button type="button" data-next>Next →</button>
+    <span data-position role="status"></span>
+    <form>
+      <label for="screen-number">Jump to screen</label>
+      <input id="screen-number" type="number" min="1" step="1" value="1" required>
+      <button type="submit">Go</button>
+    </form>
+    <button type="button" data-zoom aria-pressed="false">Zoom in</button>
+  </nav>
+  <section class="offline-controls" aria-label="Offline reading" hidden>
+    <button type="button" data-save-offline>Download for offline reading</button>
+    <span data-offline-status role="status" aria-live="polite"></span>
+  </section>
+  <div class="page-view" tabindex="0" aria-label="Book page">
+    <div class="page-frame"><img alt=""></div>
+  </div>
 </main>
 <script>
 (function () {
   function get(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
   function when(at) { try { return new Date(at).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { return ''; } }
-  document.querySelectorAll('.book').forEach(function (b) {
+  document.querySelectorAll('.book[data-key]').forEach(function (b) {
     var key = b.dataset.key, total = +b.dataset.total, unit = b.dataset.unit, href = b.dataset.href;
     var read = get(key + '.read', []), bm = get(key + '.bookmark', null), last = get(key + '.last', 0);
     var n = Array.isArray(read) ? read.length : 0;
